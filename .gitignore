@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+
+# .NET
+backend/bin/
+backend/obj/
+backend/*.db
+backend/*.db-shm
+backend/*.db-wal
+backend/appsettings.Development.local.json
+
+# Angular / Node
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/*.log
+npm-debug.log*
+
+# IDE
+.vscode/
+.idea/
+*.swp

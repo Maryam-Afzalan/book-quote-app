@@ -1,0 +1,121 @@
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="h3 mb-0"><i class="fa-solid fa-quote-left me-2"></i>Mina citat</h1>
+    <button type="button" class="btn btn-primary" (click)="openAddModal()">
+      <i class="fa-solid fa-plus me-1"></i>Lägg till citat
+    </button>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Laddar...</span>
+      </div>
+    </div>
+  } @else if (quotes().length === 0) {
+    <div class="text-center py-5 text-secondary">
+      <i class="fa-solid fa-quote-right fa-2x mb-3"></i>
+      <p class="mb-3">Inga citat ännu. Lägg till ditt första favoritcitat!</p>
+    </div>
+  } @else {
+    <div class="row row-cols-1 row-cols-md-2 g-3">
+      @for (quote of quotes(); track quote.id) {
+        <div class="col">
+          <div class="card h-100 shadow-sm">
+            <div class="card-body d-flex flex-column">
+              <blockquote class="mb-2">
+                <i class="fa-solid fa-quote-left text-primary opacity-50 me-1"></i>
+                <span class="fst-italic">{{ quote.text }}</span>
+              </blockquote>
+              @if (quote.author) {
+                <p class="text-secondary small mb-3">— {{ quote.author }}</p>
+              }
+              <div class="mt-auto d-flex gap-2">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-secondary flex-fill"
+                  (click)="openEditModal(quote)"
+                >
+                  <i class="fa-solid fa-pen me-1"></i>Redigera
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger flex-fill"
+                  (click)="confirmDelete(quote)"
+                >
+                  <i class="fa-solid fa-trash me-1"></i>Radera
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+@if (showModal()) {
+  <div class="modal d-block" tabindex="-1" role="dialog" style="background: rgba(0,0,0,0.5);">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5">
+            @if (editingQuote()) {
+              <i class="fa-solid fa-pen me-2"></i>Redigera citat
+            } @else {
+              <i class="fa-solid fa-plus me-2"></i>Lägg till citat
+            }
+          </h2>
+          <button type="button" class="btn-close" aria-label="Close" (click)="closeModal()"></button>
+        </div>
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="text" class="form-label">Citat</label>
+              <textarea id="text" class="form-control" rows="3" formControlName="text"></textarea>
+            </div>
+            <div class="mb-1">
+              <label for="author" class="form-label">Författare (valfritt)</label>
+              <input id="author" type="text" class="form-control" formControlName="author" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closeModal()">Avbryt</button>
+            <button type="submit" class="btn btn-primary" [disabled]="saving()">
+              @if (saving()) {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+              }
+              Spara
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+}
+
+@if (quotePendingDelete(); as quote) {
+  <div class="modal d-block" tabindex="-1" role="dialog" style="background: rgba(0,0,0,0.5);">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5"><i class="fa-solid fa-triangle-exclamation text-danger me-2"></i>Bekräfta radering</h2>
+          <button type="button" class="btn-close" aria-label="Close" (click)="cancelDelete()"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0">Är du säker på att du vill radera detta citat?</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="cancelDelete()">Avbryt</button>
+          <button type="button" class="btn btn-danger" (click)="deleteConfirmed()">
+            <i class="fa-solid fa-trash me-1"></i>Radera
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
